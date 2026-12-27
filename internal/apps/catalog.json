@@ -150,7 +150,8 @@
       "repo": "fastfetch-cli/fastfetch",
       "assetRegex": "^fastfetch-windows-amd64\\.zip$",
       "exeName": "fastfetch.exe",
-      "archive": "zip"
+      "archive": "zip",
+      "console": true
     }
   ]
 }

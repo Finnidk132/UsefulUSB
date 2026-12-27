@@ -44,6 +44,7 @@ type CatalogApp struct {
 	AssetRegex  string `json:"assetRegex,omitempty"`
 	ExeName     string `json:"exeName"`
 	Archive     string `json:"archive"` // "zip" or "exe"
+	Console     bool   `json:"console,omitempty"`
 }
 
 // AppStatus combines catalog metadata with local installation status.
@@ -369,12 +370,14 @@ func (m *Manager) resolveDownloadURL(app CatalogApp) (string, string, error) {
 // Launch starts an installed catalog or custom portable app detached.
 func (m *Manager) Launch(id string) error {
 	var exePath string
+	var isConsole bool
 	for _, st := range m.List() {
 		if st.ID == id {
 			if !st.Installed || st.ExePath == "" {
 				return errors.New("App ist nicht installiert oder ausführbare Datei fehlt")
 			}
 			exePath = st.ExePath
+			isConsole = st.Console
 			break
 		}
 	}
@@ -383,6 +386,11 @@ func (m *Manager) Launch(id string) error {
 	}
 	if runtime.GOOS != "windows" {
 		return errors.New("Portable Windows-Apps können nur unter Windows direkt gestartet werden")
+	}
+	if isConsole {
+		cmd := exec.Command("cmd.exe", "/c", "start", "UsefulUSB", "cmd.exe", "/k", exePath)
+		cmd.Dir = filepath.Dir(exePath)
+		return cmd.Start()
 	}
 	cmd := exec.Command(exePath)
 	cmd.Dir = filepath.Dir(exePath)

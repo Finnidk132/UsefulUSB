@@ -127,7 +127,7 @@ export class Updater {
   async downloadAndApply(info) {
     if (!info.downloadURL) throw new Error('Kein UsefulUSB_AppBundle.zip im Release gefunden');
     this.applyState = { status: 'downloading', progress: 10, message: `Lade UsefulUSB v${info.latestVersion} App-Paket …`, error: '' };
-    const tmpZip = path.join(this.paths.rootDir, 'UsefulUSB_AppBundle.zip.tmp');
+    const tmpZip = path.join(this.paths.rootDir, 'UsefulUSB_AppBundle.tmp.zip');
 
     try {
       const res = await fetch(info.downloadURL, { headers: { 'User-Agent': `UsefulUSB/${this.version}` } });

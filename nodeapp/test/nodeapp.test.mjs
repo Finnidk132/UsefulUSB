@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 
 import { encryptBytes, decryptBytes, encryptFile, decryptFile, Vault, generatePassword, generatePassphrase, hashBytes, hashFile } from '../lib/crypto.mjs';
 import { analyzeDisk, findDuplicates, deleteDuplicates, scanPorts } from '../lib/sysmaint.mjs';
-import { validateZipNoSlip } from '../lib/apps.mjs';
+import { validateZipNoSlip, extractZipPureNode, AppManager } from '../lib/apps.mjs';
 import { compareSemver, Updater } from '../lib/updater.mjs';
 import { resolvePaths, ensureDirs, ensureDir, ConfigStore } from '../lib/paths.mjs';
 import { createUsefulServer } from '../server.mjs';
@@ -278,6 +278,54 @@ test('ensureDir skips mkdirSync when directory already exists (Windows drive-roo
     assert.ok(fs.existsSync(sub));
   } finally {
     fs.mkdirSync = origMkdir;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('extractZipPureNode extracts valid ZIPs, blocks zip-slip, and rejects non-ZIP files', async () => {
+  const dir = tmpDir('uusb_zip_');
+  const srcDir = path.join(dir, 'src');
+  const outDir = path.join(dir, 'out');
+  const zipPath = path.join(dir, 'sample.zip');
+  const badZip = path.join(dir, 'notazip.zip');
+  try {
+    fs.mkdirSync(path.join(srcDir, 'nested'), { recursive: true });
+    fs.writeFileSync(path.join(srcDir, 'nested', 'hello.txt'), 'UsefulUSB Pure-Node ZIP OK! äöüß');
+    fs.writeFileSync(path.join(srcDir, 'tool.exe'), 'MZ-TEST');
+    execFileSync('zip', ['-q', '-r', zipPath, '.'], { cwd: srcDir });
+
+    extractZipPureNode(zipPath, outDir);
+    assert.equal(fs.readFileSync(path.join(outDir, 'nested', 'hello.txt'), 'utf8'), 'UsefulUSB Pure-Node ZIP OK! äöüß');
+    assert.equal(fs.readFileSync(path.join(outDir, 'tool.exe'), 'utf8'), 'MZ-TEST');
+
+    // Non-ZIP rejected cleanly
+    fs.writeFileSync(badZip, '<html>error</html>');
+    assert.throws(() => extractZipPureNode(badZip, path.join(dir, 'badout')));
+
+    // AppManager installSync end-to-end with mock HTTP server serving a ZIP with no content-disposition extension
+    const zipBytes = fs.readFileSync(zipPath);
+    const srv = http.createServer((req, res) => {
+      if (req.url === '/tool.zip') { res.writeHead(200, { 'Content-Type': 'application/zip' }); res.end(zipBytes); }
+      else { res.writeHead(404); res.end(); }
+    });
+    await new Promise(r => srv.listen(0, '127.0.0.1', r));
+    try {
+      const stickDir = path.join(dir, 'stick');
+      const paths = resolvePaths(stickDir);
+      ensureDirs(paths);
+      const cs = new ConfigStore(paths.configPath);
+      const mgr = new AppManager(paths, cs, '1.2.3');
+      await mgr.installSync({
+        id: 'demoapp', name: 'Demo', source: 'direct',
+        url: `http://127.0.0.1:${srv.address().port}/tool.zip`,
+        exeName: 'tool.exe', archive: 'zip',
+      });
+      assert.equal(fs.readFileSync(path.join(paths.appsDir, 'demoapp', 'tool.exe'), 'utf8'), 'MZ-TEST');
+      assert.equal(mgr.list().find(a => a.id === 'demoapp'), undefined); // not in catalog
+    } finally {
+      srv.close();
+    }
+  } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

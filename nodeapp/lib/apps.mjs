@@ -1,18 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 const IS_WIN = process.platform === 'win32';
+const CONSOLE_EXES = new Set(['7zr.exe', 'fastfetch.exe']);
 
-/**
- * Pure-Node ZIP central directory parser to block zip-slip entries (../ or absolute paths)
- * BEFORE calling tar.exe / Expand-Archive / unzip.
- */
-export function validateZipNoSlip(zipPath) {
-  const buf = fs.readFileSync(zipPath);
-  // Locate End of Central Directory signature (0x06054b50)
+function parseZipCentralDir(buf) {
   let eocd = -1;
   const minOff = Math.max(0, buf.length - 65558);
   for (let i = buf.length - 22; i >= minOff; i--) {
@@ -21,37 +17,131 @@ export function validateZipNoSlip(zipPath) {
   if (eocd < 0) throw new Error('Ungültige ZIP-Datei (EOCD fehlt)');
   const cdOffset = buf.readUInt32LE(eocd + 16);
   const count = buf.readUInt16LE(eocd + 10);
+  if (cdOffset === 0xffffffff || count === 0xffff) {
+    return { zip64: true, entries: [] };
+  }
+  const entries = [];
   let off = cdOffset;
   for (let i = 0; i < count; i++) {
     if (off + 46 > buf.length || buf.readUInt32LE(off) !== 0x02014b50) {
       throw new Error('Ungültiger ZIP-Eintrag');
     }
+    const flags = buf.readUInt16LE(off + 8);
+    const method = buf.readUInt16LE(off + 10);
+    const compSize = buf.readUInt32LE(off + 20);
+    const uncompSize = buf.readUInt32LE(off + 24);
     const nameLen = buf.readUInt16LE(off + 28);
     const extraLen = buf.readUInt16LE(off + 30);
     const commentLen = buf.readUInt16LE(off + 32);
+    const localHeaderOff = buf.readUInt32LE(off + 42);
     const name = buf.subarray(off + 46, off + 46 + nameLen).toString('utf8');
     const norm = name.replace(/\\/g, '/');
     if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.split('/').includes('..')) {
       throw new Error(`Unsicherer ZIP-Pfad blockiert: ${name}`);
     }
+    entries.push({ name: norm, flags, method, compSize, uncompSize, localHeaderOff });
     off += 46 + nameLen + extraLen + commentLen;
+  }
+  return { zip64: false, entries };
+}
+
+/**
+ * Pure-Node ZIP central directory parser to block zip-slip entries (../ or absolute paths)
+ * BEFORE extracting.
+ */
+export function validateZipNoSlip(zipPath) {
+  const buf = fs.readFileSync(zipPath);
+  parseZipCentralDir(buf);
+}
+
+/**
+ * Extracts standard ZIP archives (STORE/DEFLATE) directly in pure Node.js —
+ * no dependency on tar.exe or PowerShell Expand-Archive quirks on Windows.
+ */
+export function extractZipPureNode(zipPath, destDir) {
+  const buf = fs.readFileSync(zipPath);
+  if (buf.length < 4 || buf[0] !== 0x50 || buf[1] !== 0x4b) {
+    throw new Error('Heruntergeladene Datei ist kein gültiges ZIP-Archiv');
+  }
+  const { zip64, entries } = parseZipCentralDir(buf);
+  if (zip64) {
+    const err = new Error('ZIP64_FALLBACK');
+    err.code = 'ZIP_FALLBACK';
+    throw err;
+  }
+  const rootAbs = path.resolve(destDir);
+  if (!fs.existsSync(rootAbs)) fs.mkdirSync(rootAbs, { recursive: true });
+  const rootPrefix = rootAbs.endsWith(path.sep) ? rootAbs : rootAbs + path.sep;
+
+  for (const e of entries) {
+    if (e.compSize === 0xffffffff || e.uncompSize === 0xffffffff || e.localHeaderOff === 0xffffffff) {
+      const err = new Error('ZIP64_FALLBACK');
+      err.code = 'ZIP_FALLBACK';
+      throw err;
+    }
+    if ((e.flags & 1) !== 0) throw new Error(`Verschlüsselte ZIP-Datei nicht unterstützt: ${e.name}`);
+    const target = path.resolve(rootAbs, e.name);
+    if (target !== rootAbs && !target.startsWith(rootPrefix)) {
+      throw new Error(`Unsicherer ZIP-Pfad blockiert: ${e.name}`);
+    }
+    if (e.name.endsWith('/')) {
+      if (!fs.existsSync(target)) fs.mkdirSync(target, { recursive: true });
+      continue;
+    }
+    if (e.localHeaderOff + 30 > buf.length || buf.readUInt32LE(e.localHeaderOff) !== 0x04034b50) {
+      throw new Error(`Beschädigter lokaler ZIP-Header: ${e.name}`);
+    }
+    const localNameLen = buf.readUInt16LE(e.localHeaderOff + 26);
+    const localExtraLen = buf.readUInt16LE(e.localHeaderOff + 28);
+    const dataStart = e.localHeaderOff + 30 + localNameLen + localExtraLen;
+    const dataEnd = dataStart + e.compSize;
+    if (dataEnd > buf.length) throw new Error(`Unvollständiges ZIP-Archiv: ${e.name}`);
+    const compData = buf.subarray(dataStart, dataEnd);
+    let out;
+    if (e.method === 0) out = compData;
+    else if (e.method === 8) out = zlib.inflateRawSync(compData);
+    else {
+      const err = new Error(`ZIP_METHOD_${e.method}`);
+      err.code = 'ZIP_FALLBACK';
+      throw err;
+    }
+    const parent = path.dirname(target);
+    if (!fs.existsSync(parent)) fs.mkdirSync(parent, { recursive: true });
+    fs.writeFileSync(target, out);
   }
 }
 
 export async function extractZipSafe(zipPath, destDir) {
-  validateZipNoSlip(zipPath);
-  if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
-  if (IS_WIN) {
-    try {
-      await execFileAsync('tar.exe', ['-xf', zipPath, '-C', destDir], { windowsHide: true, timeout: 120000 });
-      return;
-    } catch {
-      const ps = `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`;
-      await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, timeout: 180000 });
-      return;
-    }
+  try {
+    extractZipPureNode(zipPath, destDir);
+    return;
+  } catch (err) {
+    if (err.code !== 'ZIP_FALLBACK') throw err;
   }
-  await execFileAsync('unzip', ['-o', '-q', zipPath, '-d', destDir], { timeout: 120000 });
+  if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
+  // Ensure PowerShell Expand-Archive always receives a .zip extension
+  let fallbackPath = zipPath;
+  let cleanupCopy = '';
+  if (IS_WIN && !zipPath.toLowerCase().endsWith('.zip')) {
+    fallbackPath = `${zipPath}.zip`;
+    fs.copyFileSync(zipPath, fallbackPath);
+    cleanupCopy = fallbackPath;
+  }
+  try {
+    if (IS_WIN) {
+      try {
+        await execFileAsync('tar.exe', ['-xf', fallbackPath, '-C', destDir], { windowsHide: true, timeout: 120000 });
+        return;
+      } catch {
+        const ps = `Expand-Archive -LiteralPath '${fallbackPath.replace(/'/g, "''")}' -DestinationPath '${destDir.replace(/'/g, "''")}' -Force`;
+        await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, timeout: 180000 });
+        return;
+      }
+    }
+    await execFileAsync('unzip', ['-o', '-q', zipPath, '-d', destDir], { timeout: 120000 });
+  } finally {
+    if (cleanupCopy) { try { fs.rmSync(cleanupCopy, { force: true }); } catch {} }
+  }
 }
 
 function dirSize(dir) {
@@ -204,7 +294,7 @@ export class AppManager {
   }
 
   async installSync(app) {
-    fs.mkdirSync(this.paths.appsDir, { recursive: true });
+    if (!fs.existsSync(this.paths.appsDir)) fs.mkdirSync(this.paths.appsDir, { recursive: true });
     const { url, version } = await this._resolveURL(app);
     this.prog.set(app.id, { state: 'downloading', progress: 8, msg: 'Lade herunter …' });
 
@@ -212,7 +302,8 @@ export class AppManager {
     if (!res.ok) throw new Error(`Download HTTP ${res.status}`);
 
     const total = Number(res.headers.get('content-length') || 0);
-    const tmpPath = path.join(this.paths.appsDir, `${app.id}_dl_${Date.now()}`);
+    const isExe = String(app.archive).toLowerCase() === 'exe';
+    const tmpPath = path.join(this.paths.appsDir, `${app.id}_dl_${Date.now()}.${isExe ? 'exe' : 'zip'}`);
     const outStream = fs.createWriteStream(tmpPath);
     let written = 0;
 
@@ -232,10 +323,17 @@ export class AppManager {
 
       const targetDir = path.join(this.paths.appsDir, app.id);
       fs.rmSync(targetDir, { recursive: true, force: true });
-      fs.mkdirSync(targetDir, { recursive: true });
+      if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
       this.prog.set(app.id, { state: 'extracting', progress: 85, msg: 'Entpacke Dateien auf den USB-Stick …' });
-      if (String(app.archive).toLowerCase() === 'exe') {
+      if (isExe) {
+        const fd = fs.openSync(tmpPath, 'r');
+        const magic = Buffer.alloc(2);
+        fs.readSync(fd, magic, 0, 2, 0);
+        fs.closeSync(fd);
+        if (magic[0] !== 0x4d || magic[1] !== 0x5a) {
+          throw new Error('Heruntergeladene Datei ist keine gültige Windows-.exe');
+        }
         fs.copyFileSync(tmpPath, path.join(targetDir, app.exeName || `${app.id}.exe`));
       } else {
         await extractZipSafe(tmpPath, targetDir);
@@ -254,7 +352,26 @@ export class AppManager {
     const app = this.list().find(a => a.id === id);
     if (!app || !app.installed || !app.exePath) throw new Error('App ist nicht installiert');
     if (!IS_WIN) throw new Error('Portable Windows-Apps können nur unter Windows gestartet werden');
-    spawn(app.exePath, [], { cwd: path.dirname(app.exePath), detached: true, stdio: 'ignore' }).unref();
+    const isConsole = Boolean(app.console) || CONSOLE_EXES.has(path.basename(app.exePath).toLowerCase());
+    if (isConsole) {
+      const child = spawn('cmd.exe', ['/c', 'start', 'UsefulUSB', 'cmd.exe', '/k', app.exePath], {
+        cwd: path.dirname(app.exePath),
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: false,
+      });
+      child.on('error', () => {});
+      child.unref();
+      return;
+    }
+    const child = spawn(app.exePath, [], {
+      cwd: path.dirname(app.exePath),
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: false,
+    });
+    child.on('error', () => {});
+    child.unref();
   }
 
   uninstall(id) {
