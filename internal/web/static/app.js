@@ -1791,9 +1791,9 @@
           <button class="btn btn-sm" id="cfgSaveUpd">Update-Einstellungen speichern</button>
         </div>
         <div class="mt-3" style="border-top:1px solid var(--border);padding-top:14px">
-          <div style="font-weight:600;margin-bottom:6px">📦 Offline-Update per lokaler .exe-Datei</div>
+          <div style="font-weight:600;margin-bottom:6px">📦 Offline-Update per lokaler Datei (<code>UsefulUSB_AppBundle.zip</code> / <code>.exe</code>)</div>
           <div class="row">
-            <input type="file" id="updLocalFile" accept=".exe" />
+            <input type="file" id="updLocalFile" accept=".zip,.exe" />
             <button class="btn btn-sm" id="updLocalBtn">Lokal installieren</button>
           </div>
         </div>

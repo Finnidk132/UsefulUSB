@@ -1,47 +1,51 @@
 ============================================================
-  UsefulUSB v1.1.0 — Smart-App-Control-kompatibel!
+  UsefulUSB v1.2.0 — Echtes Desktop-Programm
+  (100 % Smart-App-Control-kompatibel!)
 ============================================================
 
-WARUM HAT WINDOWS 11 SMART APP CONTROL DIE .EXE BLOCKIERT?
+WARUM FUNKTIONIERT DIESE EDITION MIT SMART APP CONTROL?
 ------------------------------------------------------------
-Windows 11 Smart App Control blockiert grundsätzlich alle neuen,
-nicht kostenpflichtig code-signierten .exe-Dateien. Bitte schalte
-Smart App Control NICHT aus (es lässt sich nur durch eine
-Windows-Neuinstallation wieder aktivieren)!
+Statt einer unsignierten eigenen .exe nutzt UsefulUSB Desktop
+die OFFIZIELL von der OpenJS Foundation digital signierte
+Node.js-Runtime (runtime\node.exe, v22.24.0 LTS). Es gibt
+keine einzige unsignierte .exe im gesamten Paket — du kannst
+Windows 11 Smart App Control also eingeschaltet lassen!
 
-DIE LÖSUNG: UsefulUSB Zero-EXE Edition (empfohlen!)
+SCHNELLSTART (EMPFOHLEN!)
 ------------------------------------------------------------
-1. Kopiere einfach "UsefulUSB.html" auf deinen USB-Stick
-   (oder entpacke "UsefulUSB_v1.1.0_SmartAppControl_Windows.zip"
-   und starte "USB_Stick_Einrichten.bat").
-2. Doppelklick auf "UsefulUSB.html" (oder "Start_App_Fenster.bat"
-   für ein rahmenloses Edge-App-Fenster im InPrivate-Modus).
-3. Läuft SOFORT ohne Sicherheitswarnung, ohne Admin-Rechte und
-   komplett offline!
+1. Entpacke "UsefulUSB_Desktop_v1.2.0_Windows.zip".
+2. Starte "UsefulUSB_Installer.bat" (öffnet den grafischen
+   4-Schritt-Einrichtungsassistenten im App-Fenster!).
+3. Wähle deinen USB-Stick aus, gib ihm optional einen Namen
+   und wähle bei Bedarf Portable Apps zum Vorab-Download.
+4. Klicke auf "Jetzt installieren" -> "UsefulUSB jetzt starten"!
 
-ENTHALTENE TOOLS (100 % offline in UsefulUSB.html)
+Auf deinem USB-Stick startest du UsefulUSB künftig einfach
+per Doppelklick auf "UsefulUSB.lnk" oder "Start_UsefulUSB.bat".
+
+VOLLER FUNKTIONSUMFANG (ECHTES DESKTOP-PROGRAMM!)
 ------------------------------------------------------------
-• Passwort-Generator & Stärke-Prüfer (Zufall & deutsche Passphrasen)
-• Datei-Verschlüsselung (AES-256-GCM, Format .uusbenc — bit-kompatibel
-  mit der Desktop-.exe-Version!)
-• Duplikate-Finder (Ordner per SHA-256 prüfen + Windows Lösch-Skript)
-• Speicherplatz-Analyse (Ordner & größte Dateien)
-• Offline QR-Code-Generator (Link/Text & WLAN, PNG & SVG)
-• Notizblock mit Checklisten & Stick-Export/Import
-• Hash-, Einheiten- & Text-Rechner (MD5, SHA-1, SHA-256, SHA-512,
-  JSON, Base64, URL)
-• Passwort- & Datei-Tresor (AES-256-GCM, speicherbar als vault.uusb)
-• Portable-App-Manager (13 offizielle, signierte Tools + Batch-Downloader
-  "PortableApps_Laden.bat" mit Windows-Bordmitteln!)
-• System-Info + Import für PC_Diagnose.bat (Windows-Bordmittel)
-• Temp_Cleaner.bat (sicherer Benutzer-Temp-Cleaner)
-• Screen-Color-Picker, Pomodoro-Timer & 3 Mini-Spiele
-  (Snake, 2048, Minesweeper)
-• Auto-Updater über GitHub Releases:
+• System-Info Dashboard (Windows-Version, CPU, RAM, Laufwerke,
+  GPU, Akku, Netzwerk + TXT/JSON-Export)
+• Passwort-Generator & deutsche Passphrasen + Stärke-Prüfer
+• Datei-Verschlüsselung (AES-256-GCM, .uusbenc)
+• Duplikate-Finder (3-Pass SHA-256 + direktes sicheres Löschen)
+• Speicherplatz-Analyse (interaktive Ordner-Tiefenanalyse)
+• Offline QR-Code-Generator (Link/Text & WLAN, PNG/SVG)
+• Notizblock mit Checklisten (direkt auf dem Stick gespeichert)
+• Hash-, Einheiten-, JSON-, Base64- & URL-Rechner
+• Temp-Cleaner, Autostart-Manager (HKCU/Startup ohne Admin),
+  Prozess- & Port-Monitor, Ping, DNS, TCP-Port-Scanner & WLAN-Infos
+• Portable-App-Manager (13 offizielle Tools mit 1-Klick-Download,
+  Entpacken in PortableApps\ und Direktstart + eigene .exe!)
+• AES-256-GCM Passwort- & Datei-Tresor (vault.uusb)
+• Color-Picker, Pomodoro-Timer & 3 Offline Mini-Spiele
+• Automatischer Self-Updater über GitHub Releases:
   https://github.com/Finnidk132/UsefulUSB
+  (lädt nur das kleine UsefulUSB_AppBundle.zip mit SHA-256-Prüfung —
+  die signierte runtime\node.exe bleibt unangetastet!)
 
-OPTIONALE .EXE-VERSION
+ALTERNATIVE FÜR UNTERWEGS: UsefulUSB.html (Zero-EXE)
 ------------------------------------------------------------
-Falls du einen PC ohne Smart App Control nutzt, liegen die
-nativen Windows-Binaries (UsefulUSB.exe & UsefulUSB-Installer.exe)
-weiterhin im GitHub-Release bereit.
+Falls du nur eine winzige Einzeldatei (171 KB) brauchst, liegt
+auch "UsefulUSB.html" im Drive-Ordner & GitHub Release bereit.

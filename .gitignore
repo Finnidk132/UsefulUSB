@@ -9,3 +9,4 @@ PortableApps/
 Vault/
 /usefulusb_linux
 /installer_linux
+.cache/

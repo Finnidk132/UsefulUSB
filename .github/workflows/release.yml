@@ -26,6 +26,11 @@ jobs:
         with:
           go-version: "1.24"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Determine version
         id: ver
         run: |
@@ -44,6 +49,8 @@ jobs:
         run: |
           TAG="v${{ steps.ver.outputs.version }}"
           ASSETS=(
+            "dist/UsefulUSB_Desktop_v${{ steps.ver.outputs.version }}_Windows.zip"
+            dist/UsefulUSB_AppBundle.zip
             dist/UsefulUSB.html
             "dist/UsefulUSB_v${{ steps.ver.outputs.version }}_SmartAppControl_Windows.zip"
             dist/UsefulUSB.exe
