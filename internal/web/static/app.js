@@ -63,7 +63,7 @@
     el.className = 'toast ' + kind;
     el.textContent = msg;
     $('#toasts').appendChild(el);
-    setTimeout(() => el.remove(), 3600);
+    setTimeout(() => el.remove(), kind === 'err' ? 6500 : 3600);
   }
 
   async function api(path, opts = {}) {
@@ -600,9 +600,11 @@
           const paths = $$('.dup-cb:checked', out).map(c => c.value);
           if (!paths.length) return toast('Keine Dateien ausgewählt');
           if (!confirm(`${paths.length} ausgewählte Datei(en) wirklich dauerhaft löschen?`)) return;
-          const res = await api('/api/duplicates/delete', { method: 'POST', body: JSON.stringify({ root: rep.root, paths }) });
-          toast(`${res.deletedCount} Dateien gelöscht (${fmtBytes(res.freedBytes)} frei)`, 'ok');
-          $('#dupScan', root).click();
+          try {
+            const res = await api('/api/duplicates/delete', { method: 'POST', body: JSON.stringify({ root: rep.root, paths }) });
+            toast(`${res.deletedCount} Dateien gelöscht (${fmtBytes(res.freedBytes)} frei)`, 'ok');
+            $('#dupScan', root).click();
+          } catch (e) { toast(e.message, 'err'); }
         });
       } catch (e) { out.innerHTML = `<div class="card badge-danger">${esc(e.message)}</div>`; }
     });
@@ -784,11 +786,13 @@
     });
     $('#noteDel', root).addEventListener('click', async () => {
       if (!activeId || !confirm('Notiz wirklich löschen?')) return;
-      await api('/api/notes/' + encodeURIComponent(activeId), { method: 'DELETE' });
-      notes = notes.filter(x => x.id !== activeId);
-      activeId = notes[0]?.id || '';
-      loadActive(); drawList();
-      toast('Notiz gelöscht', 'ok');
+      try {
+        await api('/api/notes/' + encodeURIComponent(activeId), { method: 'DELETE' });
+        notes = notes.filter(x => x.id !== activeId);
+        activeId = notes[0]?.id || '';
+        loadActive(); drawList();
+        toast('Notiz gelöscht', 'ok');
+      } catch (e) { toast(e.message, 'err'); }
     });
     loadActive(); drawList();
   }
@@ -1024,9 +1028,11 @@
         const ids = $$('.cl-cb:checked', root).map(c => c.value);
         if (!ids.length) return toast('Nichts ausgewählt');
         if (!confirm('Ausgewählte temporäre Dateien wirklich entfernen?')) return;
-        const res = await api('/api/cleaner/clean', { method: 'POST', body: JSON.stringify({ ids }) });
-        toast(`${res.deletedFiles} Dateien entfernt (${fmtBytes(res.freedBytes)} frei, ${res.skippedFiles} übersprungen)`, 'ok');
-        scan();
+        try {
+          const res = await api('/api/cleaner/clean', { method: 'POST', body: JSON.stringify({ ids }) });
+          toast(`${res.deletedFiles} Dateien entfernt (${fmtBytes(res.freedBytes)} frei, ${res.skippedFiles} übersprungen)`, 'ok');
+          scan();
+        } catch (e) { toast(e.message, 'err'); }
       });
     };
     $('#clRescan', root).addEventListener('click', scan);
@@ -1330,8 +1336,19 @@
       }));
       $$('.ap-del', root).forEach(b => b.addEventListener('click', async () => {
         if (!confirm('Diese Portable App wirklich vom USB-Stick entfernen?')) return;
-        await api('/api/apps/uninstall', { method: 'POST', body: JSON.stringify({ id: b.dataset.id }) });
-        toast('App entfernt', 'ok'); load();
+        const origTxt = b.textContent;
+        b.disabled = true;
+        b.textContent = 'Entferne …';
+        try {
+          await api('/api/apps/uninstall', { method: 'POST', body: JSON.stringify({ id: b.dataset.id }) });
+          toast('App entfernt', 'ok');
+          await load();
+          refreshDash();
+        } catch (e) {
+          b.disabled = false;
+          b.textContent = origTxt;
+          toast('Entfernen fehlgeschlagen: ' + e.message, 'err');
+        }
       }));
     };
     const load = async () => {
@@ -1483,8 +1500,10 @@
       $$('[data-cp]', body).forEach(b => b.addEventListener('click', () => copyText(b.dataset.cp)));
       $$('.vl-del', body).forEach(b => b.addEventListener('click', async () => {
         if (!confirm('Login löschen?')) return;
-        await api('/api/vault/logins/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
-        renderVault(root);
+        try {
+          await api('/api/vault/logins/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
+          renderVault(root);
+        } catch (e) { toast(e.message, 'err'); }
       }));
     };
     const drawNotes = () => {
@@ -1503,13 +1522,17 @@
         `).join('')}</div>
       `;
       $('#vnAdd', body).addEventListener('click', async () => {
-        await api('/api/vault/notes', { method: 'POST', body: JSON.stringify({ title: $('#vnTitle', body).value || 'Notiz', content: $('#vnBody', body).value }) });
-        toast('Notiz verschlüsselt gespeichert!', 'ok'); renderVault(root);
+        try {
+          await api('/api/vault/notes', { method: 'POST', body: JSON.stringify({ title: $('#vnTitle', body).value || 'Notiz', content: $('#vnBody', body).value }) });
+          toast('Notiz verschlüsselt gespeichert!', 'ok'); renderVault(root);
+        } catch (e) { toast(e.message, 'err'); }
       });
       $$('.vn-del', body).forEach(b => b.addEventListener('click', async () => {
         if (!confirm('Geheime Notiz löschen?')) return;
-        await api('/api/vault/notes/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
-        renderVault(root);
+        try {
+          await api('/api/vault/notes/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
+          renderVault(root);
+        } catch (e) { toast(e.message, 'err'); }
       }));
     };
     const drawFiles = () => {
@@ -1544,8 +1567,10 @@
       });
       $$('.vf-del', body).forEach(b => b.addEventListener('click', async () => {
         if (!confirm('Datei aus Tresor löschen?')) return;
-        await api('/api/vault/files/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
-        renderVault(root);
+        try {
+          await api('/api/vault/files/' + encodeURIComponent(b.dataset.id), { method: 'DELETE' });
+          renderVault(root);
+        } catch (e) { toast(e.message, 'err'); }
       }));
     };
 

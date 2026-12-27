@@ -356,7 +356,7 @@ export function createUsefulServer({ rootOverride, token, onShutdown }) {
       }
       if (m === 'POST' && pathname === '/api/apps/uninstall') {
         const b = await readJSON(req);
-        appsMgr.uninstall(b.id);
+        await appsMgr.uninstall(b.id);
         return writeJSON(res, 200, { ok: true });
       }
       if (m === 'POST' && pathname === '/api/apps/custom') {

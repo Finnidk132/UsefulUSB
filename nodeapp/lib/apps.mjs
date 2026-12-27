@@ -183,6 +183,79 @@ function findExe(dir, preferred) {
   return matchPref || firstExe;
 }
 
+function collectExeNames(dir) {
+  const names = new Set();
+  const walk = d => {
+    let entries;
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.isFile() && e.name.toLowerCase().endsWith('.exe')) names.add(e.name);
+    }
+  };
+  walk(dir);
+  return [...names];
+}
+
+function clearReadOnlyRecursive(dir) {
+  const walk = d => {
+    let entries;
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const full = path.join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else { try { fs.chmodSync(full, 0o666); } catch {} }
+    }
+  };
+  walk(dir);
+}
+
+async function stopProcessesInDir(targetDir) {
+  if (!IS_WIN) return;
+  const resolved = path.resolve(targetDir);
+  const psPrefix = resolved.replace(/'/g, "''");
+  const psCmd = `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith('${psPrefix}', [System.StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  try {
+    await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', psCmd], { windowsHide: true, timeout: 10000 });
+  } catch {}
+  for (const exeName of collectExeNames(resolved)) {
+    try {
+      await execFileAsync('taskkill.exe', ['/IM', exeName, '/F', '/T'], { windowsHide: true, timeout: 5000 });
+    } catch {}
+  }
+}
+
+export async function removeDirRobust(targetDir) {
+  if (!fs.existsSync(targetDir)) return;
+  let lastErr = null;
+  try {
+    fs.rmSync(targetDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 120 });
+    if (!fs.existsSync(targetDir)) return;
+  } catch (err) {
+    lastErr = err;
+  }
+
+  // On Windows, tray/background apps (e.g. Everything.exe) keep files locked until terminated.
+  if (IS_WIN) {
+    await stopProcessesInDir(targetDir);
+    await new Promise(r => setTimeout(r, 400));
+  }
+  clearReadOnlyRecursive(targetDir);
+
+  try {
+    fs.rmSync(targetDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    if (!fs.existsSync(targetDir)) return;
+  } catch (err) {
+    lastErr = err;
+  }
+
+  if (fs.existsSync(targetDir)) {
+    const detail = lastErr ? (lastErr.code || lastErr.message) : 'Ordner noch vorhanden';
+    throw new Error(`App konnte nicht vollständig entfernt werden (Datei ist noch gesperrt — bitte schließe laufende Fenster/Tray-Symbole der App): ${detail}`);
+  }
+}
+
 export class AppManager {
   constructor(paths, cfgStore, versionStr = '1.2.0') {
     this.paths = paths;
@@ -322,7 +395,7 @@ export class AppManager {
       await new Promise((resolve, reject) => outStream.end(err => err ? reject(err) : resolve()));
 
       const targetDir = path.join(this.paths.appsDir, app.id);
-      fs.rmSync(targetDir, { recursive: true, force: true });
+      await removeDirRobust(targetDir);
       if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true });
 
       this.prog.set(app.id, { state: 'extracting', progress: 85, msg: 'Entpacke Dateien auf den USB-Stick …' });
@@ -374,14 +447,15 @@ export class AppManager {
     child.unref();
   }
 
-  uninstall(id) {
+  async uninstall(id) {
     if (String(id).startsWith('custom_')) {
       this.cfgStore.update(c => { c.customApps = (c.customApps || []).filter(a => a.id !== id); });
       return;
     }
     const clean = path.basename(String(id));
     if (!clean || clean === '.' || clean === '..' || clean !== id) throw new Error('Ungültige App-ID');
-    fs.rmSync(path.join(this.paths.appsDir, clean), { recursive: true, force: true });
+    const targetDir = path.join(this.paths.appsDir, clean);
+    await removeDirRobust(targetDir);
     this.prog.delete(id);
   }
 

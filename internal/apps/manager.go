@@ -418,7 +418,20 @@ func (m *Manager) Uninstall(id string) error {
 	}
 	dir := filepath.Join(m.paths.AppsDir, cleanID)
 	if err := os.RemoveAll(dir); err != nil {
-		return err
+		if runtime.GOOS == "windows" {
+			_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, wErr error) error {
+				if wErr == nil && !d.IsDir() && strings.HasSuffix(strings.ToLower(d.Name()), ".exe") {
+					_ = exec.Command("taskkill.exe", "/IM", d.Name(), "/F", "/T").Run()
+				}
+				return nil
+			})
+			time.Sleep(400 * time.Millisecond)
+			if retryErr := os.RemoveAll(dir); retryErr != nil {
+				return fmt.Errorf("App konnte nicht entfernt werden (bitte schließe laufende Fenster/Tray-Symbole der App): %w", retryErr)
+			}
+		} else {
+			return err
+		}
 	}
 	m.mu.Lock()
 	delete(m.prog, id)

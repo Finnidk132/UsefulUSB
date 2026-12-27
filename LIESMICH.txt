@@ -1,5 +1,5 @@
 ============================================================
-  UsefulUSB v1.2.3 — Echtes Desktop-Programm
+  UsefulUSB v1.2.4 — Echtes Desktop-Programm
   (100 % Smart-App-Control-kompatibel & .bat-frei startbar!)
 ============================================================
 
@@ -9,7 +9,7 @@ Windows 11 setzt auf heruntergeladene .zip-Dateien einen
 "Mark-of-the-Web"-Stempel, wodurch Smart App Control manchmal
 sogar .bat-Dateien blockiert. So startest du UsefulUSB sofort:
 
-1. Entpacke "UsefulUSB_Desktop_v1.2.3_Windows.zip".
+1. Entpacke "UsefulUSB_Desktop_v1.2.4_Windows.zip".
    (Tipp: Rechtsklick auf die .zip -> Eigenschaften -> Haken
     bei "Zulassen" setzen, BEVOR du entpackst — dann werden
     alle Dateien ohne Sperrstempel entpackt!)

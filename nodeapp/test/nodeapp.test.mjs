@@ -329,3 +329,67 @@ test('extractZipPureNode extracts valid ZIPs, blocks zip-slip, and rejects non-Z
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('AppManager.uninstall removes app folder, handles custom apps, and surfaces EBUSY error cleanly', async () => {
+  const dir = tmpDir('uusb_uninst_');
+  const paths = resolvePaths(dir);
+  ensureDirs(paths);
+  const cs = new ConfigStore(paths.configPath);
+  const mgr = new AppManager(paths, cs, '1.2.4');
+  try {
+    // 1. Catalog app folder removal (even with read-only file)
+    const appDir = path.join(paths.appsDir, 'everything');
+    fs.mkdirSync(appDir, { recursive: true });
+    const exeFile = path.join(appDir, 'Everything.exe');
+    fs.writeFileSync(exeFile, 'MZ-FAKE');
+    fs.chmodSync(exeFile, 0o444);
+    await mgr.uninstall('everything');
+    assert.equal(fs.existsSync(appDir), false);
+
+    // 2. Custom app removal
+    const custom = mgr.addCustomApp('MyTool', 'PortableApps/MyTool/tool.exe', 'Eigene Apps', 'Desc');
+    assert.equal(cs.get().customApps.length, 1);
+    await mgr.uninstall(custom.id);
+    assert.equal(cs.get().customApps.length, 0);
+
+    // 3. Locked directory throws clear German error instead of silently succeeding
+    const lockedDir = path.join(paths.appsDir, 'lockedapp');
+    fs.mkdirSync(lockedDir, { recursive: true });
+    fs.writeFileSync(path.join(lockedDir, 'locked.exe'), 'MZ-LOCKED');
+    const origRm = fs.rmSync;
+    fs.rmSync = (p, opts) => {
+      if (path.resolve(String(p)) === path.resolve(lockedDir)) {
+        const err = new Error(`EBUSY: resource busy or locked, unlink '${p}'`);
+        err.code = 'EBUSY';
+        throw err;
+      }
+      return origRm.call(fs, p, opts);
+    };
+    try {
+      await assert.rejects(
+        () => mgr.uninstall('lockedapp'),
+        /nicht vollständig entfernt werden.*EBUSY/
+      );
+    } finally {
+      fs.rmSync = origRm;
+    }
+
+    // 4. HTTP POST /api/apps/uninstall end-to-end
+    const tok = 'test-uninst-token-123456';
+    const { server } = createUsefulServer({ rootOverride: dir, token: tok, onShutdown: () => {} });
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
+    try {
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/apps/uninstall`, {
+        method: 'POST',
+        headers: { 'X-UsefulUSB-Token': tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: 'lockedapp' }),
+      });
+      assert.equal(res.status, 200);
+      assert.equal(fs.existsSync(lockedDir), false);
+    } finally {
+      server.close();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
