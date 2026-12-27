@@ -1,0 +1,11 @@
+dist/
+cmd/installer/payload/
+*.exe
+*.exe.gz
+*.old
+*.new
+UsefulUSB_Data/
+PortableApps/
+Vault/
+/usefulusb_linux
+/installer_linux

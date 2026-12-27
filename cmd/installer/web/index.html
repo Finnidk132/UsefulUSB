@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UsefulUSB — USB-Stick Setup-Assistent</title>
+  <style>
+    :root {
+      --bg: #0b1020; --surface: #141c33; --surface-2: #1c2745;
+      --border: rgba(148,163,184,0.18); --text: #eef2ff; --muted: #94a3b8;
+      --accent: #6366f1; --accent-2: #06b6d4; --ok: #10b981; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px;
+      display: flex; flex-direction: column; height: 100vh;
+    }
+    header {
+      padding: 18px 26px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+    }
+    .steps { display: flex; gap: 8px; }
+    .step-dot {
+      padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+    }
+    .step-dot.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .step-dot.done { background: rgba(16,185,129,0.2); color: #34d399; border-color: rgba(16,185,129,0.4); }
+    main { flex: 1; overflow-y: auto; padding: 26px; max-width: 860px; width: 100%; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    }
+    .drive-card {
+      display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--bg); cursor: pointer; margin-bottom: 10px;
+      transition: all 0.15s;
+    }
+    .drive-card:hover { border-color: var(--accent); }
+    .drive-card.sel { border-color: var(--accent-2); background: rgba(6,182,212,0.1); }
+    .drive-ico { font-size: 26px; }
+    input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font: inherit;
+    }
+    label.field { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+    label.check { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 6px 0; }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .app-opt {
+      display: flex; align-items: flex-start; gap: 10px; padding: 11px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--bg); cursor: pointer;
+    }
+    .app-opt:hover { border-color: var(--accent); }
+    .progress { width: 100%; height: 10px; border-radius: 99px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s; }
+    .log {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+      min-height: 220px; max-height: 280px; overflow-y: auto; white-space: pre-wrap; color: #cbd5e1;
+    }
+    footer {
+      padding: 14px 26px; background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn {
+      padding: 9px 18px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #4f46e5); border-color: transparent; color: #fff; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 11px; background: rgba(6,182,212,0.18); color: #22d3ee; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">⚡</div>
+      <div>
+        <div style="font-weight:700;font-size:16px">UsefulUSB Setup-Assistent</div>
+        <div class="muted" style="font-size:11px" id="verLbl">USB-Stick Einrichtung</div>
+      </div>
+    </div>
+    <div class="steps" id="stepDots">
+      <span class="step-dot active">1. Ziel</span>
+      <span class="step-dot">2. Optionen</span>
+      <span class="step-dot">3. Apps</span>
+      <span class="step-dot">4. Installieren</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Step 1: Target Drive -->
+    <section id="s1">
+      <h1>1. USB-Stick oder Zielordner wählen</h1>
+      <p class="sub">Wähle deinen eingesteckten USB-Stick aus oder gib manuell einen Ordnerpfad an. Es sind keine Administratorrechte erforderlich.</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <b>Erkannte USB-Sticks</b>
+          <button class="btn" id="rescanBtn" style="padding:5px 11px;font-size:12px">↻ Neu scannen</button>
+        </div>
+        <div id="driveList"></div>
+      </div>
+      <div class="card">
+        <label class="field">Oder manueller Zielpfad (z. B. <code>E:\</code> oder ein Ordner)
+          <input type="text" id="manualPath" placeholder="z. B. E:\" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Step 2: Options -->
+    <section id="s2" class="hidden">
+      <h1>2. Stick einrichten &amp; Auto-Update</h1>
+      <p class="sub">Alle Einstellungen werden ausschließlich auf dem USB-Stick gespeichert — keine Spuren auf fremden Windows-PCs.</p>
+      <div class="card">
+        <label class="field">Name für deinen USB-Stick (optional)
+          <input type="text" id="stickName" value="Mein UsefulUSB Stick" />
+        </label>
+        <label class="check"><input type="checkbox" id="optSub" /> In Unterordner <code>UsefulUSB\</code> installieren (statt direkt ins Hauptverzeichnis)</label>
+        <label class="check"><input type="checkbox" id="optIcon" checked /> Eigenes UsefulUSB-Symbol &amp; <code>autorun.inf</code> auf dem Stick einrichten</label>
+      </div>
+      <div class="card">
+        <b style="display:block;margin-bottom:8px">🔄 Automatische Updates</b>
+        <label class="check"><input type="checkbox" id="optUpdCheck" checked /> Beim Start automatisch nach neuen Versionen auf GitHub suchen</label>
+        <label class="check"><input type="checkbox" id="optUpdAuto" /> Updates vollautomatisch im Hintergrund laden &amp; installieren (mit SHA-256-Prüfung)</label>
+      </div>
+    </section>
+
+    <!-- Step 3: Optional Portable Apps -->
+    <section id="s3" class="hidden">
+      <h1>3. Portable Apps vorinstallieren (optional)</h1>
+      <p class="sub">Wähle beliebte Windows-Tools, die direkt mit eingerichtet werden sollen. Du kannst das auch überspringen (komplett offline) und später jederzeit im App-Manager nachladen.</p>
+      <div class="card">
+        <div class="app-grid" id="appGrid"></div>
+      </div>
+    </section>
+
+    <!-- Step 4: Installing & Done -->
+    <section id="s4" class="hidden">
+      <h1 id="s4Title">4. Installiere UsefulUSB …</h1>
+      <p class="sub" id="s4Sub">Bitte den USB-Stick während der Einrichtung nicht abziehen.</p>
+      <div class="card">
+        <div class="progress" style="margin-bottom:12px"><div id="instBar"></div></div>
+        <div class="log" id="instLog">Bereit …</div>
+      </div>
+      <div id="doneActions" class="card hidden" style="text-align:center">
+        <h2 style="margin:0 0 8px;color:var(--ok)">🎉 Einrichtung abgeschlossen!</h2>
+        <p class="muted" style="margin:0 0 14px">Dein USB-Stick ist jetzt an jedem Windows-PC sofort einsatzbereit.</p>
+        <button class="btn btn-primary" id="launchBtn">⚡ UsefulUSB jetzt starten</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="btn" id="backBtn" disabled>← Zurück</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="closeBtn">Abbrechen</button>
+      <button class="btn btn-primary" id="nextBtn">Weiter →</button>
+    </div>
+  </footer>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    let step = 1, targetPath = '', catalog = [], selectedApps = new Set(), poll = null;
+
+    function fmtBytes(b) {
+      b = Number(b || 0);
+      if (b < 1024) return b + ' B';
+      const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+      do { b /= 1024; i++; } while (b >= 1024 && i < 3);
+      return b.toFixed(1) + ' ' + u[i];
+    }
+
+    function showStep(n) {
+      step = n;
+      [1,2,3,4].forEach(i => $('#s'+i).classList.toggle('hidden', i !== n));
+      [...$('#stepDots').children].forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === n);
+        el.classList.toggle('done', idx + 1 < n);
+      });
+      $('#backBtn').disabled = n === 1 || n === 4;
+      $('#nextBtn').classList.toggle('hidden', n === 4);
+      $('#nextBtn').textContent = n === 3 ? '⚡ Jetzt installieren' : 'Weiter →';
+    }
+
+    function renderDrives(removable, all) {
+      const list = removable && removable.length ? removable : [];
+      const box = $('#driveList');
+      if (!list.length) {
+        box.innerHTML = `<div class="muted" style="padding:8px 0">Kein Wechseldatenträger (USB-Stick) automatisch erkannt. Stecke einen Stick ein und klicke auf „Neu scannen“ oder gib unten manuell einen Ordnerpfad ein.</div>`;
+        if (!targetPath && all && all.length) {
+          box.innerHTML += all.map(d => `
+            <div class="drive-card" data-p="${d.path}">
+              <div class="drive-ico">💿</div>
+              <div style="flex:1"><b>${d.path}</b> ${d.label || 'Laufwerk'}<div class="muted" style="font-size:12px">${fmtBytes(d.freeBytes)} frei von ${fmtBytes(d.totalBytes)}</div></div>
+              <span class="badge">${d.type}</span>
+            </div>
+          `).join('');
+        }
+      } else {
+        box.innerHTML = list.map(d => `
+          <div class="drive-card ${targetPath === d.path ? 'sel' : ''}" data-p="${d.path}">
+            <div class="drive-ico">🔌</div>
+            <div style="flex:1"><b>${d.path}</b> ${d.label || 'USB-Stick'}<div class="muted" style="font-size:12px">${fmtBytes(d.freeBytes)} frei von ${fmtBytes(d.totalBytes)}</div></div>
+            <span class="badge">USB-Stick</span>
+          </div>
+        `).join('');
+      }
+      box.querySelectorAll('.drive-card').forEach(el => el.addEventListener('click', () => {
+        targetPath = el.dataset.p;
+        $('#manualPath').value = targetPath;
+        box.querySelectorAll('.drive-card').forEach(c => c.classList.toggle('sel', c === el));
+      }));
+    }
+
+    async function loadInfo() {
+      const res = await fetch('/api/info').then(r => r.json());
+      $('#verLbl').textContent = 'Version v' + res.version + ' · 100 % portabel ohne Admin-Rechte';
+      catalog = res.catalog || [];
+      if (res.removable && res.removable.length) {
+        targetPath = res.removable[0].path;
+        $('#manualPath').value = targetPath;
+      }
+      renderDrives(res.removable, res.allDrives);
+      $('#appGrid').innerHTML = catalog.map(a => `
+        <label class="app-opt">
+          <input type="checkbox" value="${a.id}" />
+          <div>
+            <div><b>${a.icon || '📦'} ${a.name}</b></div>
+            <div class="muted" style="font-size:11px">${a.category}</div>
+          </div>
+        </label>
+      `).join('');
+      $('#appGrid').querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
+        if (cb.checked) selectedApps.add(cb.value); else selectedApps.delete(cb.value);
+      }));
+    }
+
+    $('#rescanBtn').addEventListener('click', async () => {
+      const d = await fetch('/api/drives').then(r => r.json());
+      renderDrives(d.removable, d.allDrives);
+    });
+    $('#manualPath').addEventListener('input', e => { targetPath = e.target.value.trim(); });
+    $('#backBtn').addEventListener('click', () => { if (step > 1 && step < 4) showStep(step - 1); });
+    $('#closeBtn').addEventListener('click', async () => { await fetch('/api/close', { method: 'POST' }); window.close(); });
+    $('#launchBtn').addEventListener('click', async () => {
+      const r = await fetch('/api/launch', { method: 'POST' }).then(x => x.json());
+      if (r.message) alert(r.message);
+    });
+
+    $('#nextBtn').addEventListener('click', async () => {
+      if (step === 1) {
+        targetPath = $('#manualPath').value.trim() || targetPath;
+        if (!targetPath) return alert('Bitte wähle einen USB-Stick oder gib einen Zielpfad ein.');
+        return showStep(2);
+      }
+      if (step === 2) return showStep(3);
+      if (step === 3) {
+        showStep(4);
+        $('#closeBtn').disabled = true;
+        await fetch('/api/install', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetPath,
+            useSubfolder: $('#optSub').checked,
+            stickName: $('#stickName').value.trim(),
+            writeIcon: $('#optIcon').checked,
+            autoUpdateCheck: $('#optUpdCheck').checked,
+            autoUpdateInstall: $('#optUpdAuto').checked,
+            selectedApps: [...selectedApps],
+          }),
+        });
+        poll = setInterval(async () => {
+          const st = await fetch('/api/status').then(r => r.json());
+          $('#instBar').style.width = (st.progress || 0) + '%';
+          $('#instLog').textContent = (st.logs || []).join('\n');
+          $('#instLog').scrollTop = $('#instLog').scrollHeight;
+          if (!st.running) {
+            clearInterval(poll);
+            $('#closeBtn').disabled = false;
+            $('#closeBtn').textContent = 'Schließen';
+            if (st.done) {
+              $('#s4Title').textContent = '4. Fertig!';
+              $('#s4Sub').textContent = 'Installiert in: ' + st.destDir;
+              $('#doneActions').classList.remove('hidden');
+            } else if (st.error) {
+              $('#s4Title').textContent = 'Fehler bei der Installation';
+              $('#s4Sub').textContent = st.error;
+            }
+          }
+        }, 400);
+      }
+    });
+
+    loadInfo();
+  </script>
+</body>
+</html>

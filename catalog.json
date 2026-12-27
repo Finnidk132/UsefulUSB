@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27",
+  "apps": [
+    {
+      "id": "notepadpp",
+      "name": "Notepad++ Portable",
+      "category": "Editor & Text",
+      "description": "Schneller Quellcode- und Texteditor mit Tabs, Syntax-Highlighting und Suchen/Ersetzen.",
+      "icon": "📝",
+      "source": "github_release",
+      "repo": "notepad-plus-plus/notepad-plus-plus",
+      "assetRegex": "^npp\\..*\\.portable\\.x64\\.zip$",
+      "exeName": "notepad++.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "everything",
+      "name": "Everything",
+      "category": "Dateien & Suche",
+      "description": "Findet Dateien auf Windows-NTFS-Laufwerken in Sekundenbruchteilen.",
+      "icon": "🔍",
+      "source": "direct",
+      "url": "https://www.voidtools.com/Everything-1.4.1.1026.x64.zip",
+      "exeName": "Everything.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "7zr",
+      "name": "7-Zip Console (7zr)",
+      "category": "Archive & Packen",
+      "description": "Offizielles leichtgewichtiges 7-Zip Standalone-Packprogramm für .7z-Archive.",
+      "icon": "📦",
+      "source": "direct",
+      "url": "https://www.7-zip.org/a/7zr.exe",
+      "exeName": "7zr.exe",
+      "archive": "exe"
+    },
+    {
+      "id": "rufus",
+      "name": "Rufus Portable",
+      "category": "System & USB",
+      "description": "Erstellt bootfähige USB-Sticks für Windows- und Linux-ISOs in wenigen Klicks.",
+      "icon": "💿",
+      "source": "github_release",
+      "repo": "pbatard/rufus",
+      "assetRegex": "^rufus-[0-9.]+p\\.exe$",
+      "exeName": "rufus.exe",
+      "archive": "exe"
+    },
+    {
+      "id": "procexp",
+      "name": "Process Explorer",
+      "category": "System & Diagnose",
+      "description": "Der Profi-Task-Manager von Microsoft Sysinternals für Prozesse, DLLs und Handles.",
+      "icon": "📊",
+      "source": "direct",
+      "url": "https://download.sysinternals.com/files/ProcessExplorer.zip",
+      "exeName": "procexp64.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "autoruns",
+      "name": "Autoruns",
+      "category": "System & Diagnose",
+      "description": "Zeigt detailliert alle Autostart-Einträge, Dienste und geplanten Aufgaben von Windows.",
+      "icon": "🚀",
+      "source": "direct",
+      "url": "https://download.sysinternals.com/files/Autoruns.zip",
+      "exeName": "Autoruns64.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "tcpview",
+      "name": "TCPView",
+      "category": "Netzwerk & SSH",
+      "description": "Live-Übersicht aller TCP- und UDP-Verbindungen inkl. Prozesszuordnung.",
+      "icon": "🌐",
+      "source": "direct",
+      "url": "https://download.sysinternals.com/files/TCPView.zip",
+      "exeName": "tcpview64.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "putty",
+      "name": "PuTTY",
+      "category": "Netzwerk & SSH",
+      "description": "Bewährter SSH-, Telnet- und serieller Client für Server und Raspberry Pi.",
+      "icon": "🖥️",
+      "source": "direct",
+      "url": "https://the.earth.li/~sgtatham/putty/latest/w64/putty.exe",
+      "exeName": "putty.exe",
+      "archive": "exe"
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend Portable",
+      "category": "Netzwerk & SSH",
+      "description": "Dateien blitzschnell und verschlüsselt im lokalen WLAN zwischen PC und Handy teilen.",
+      "icon": "📡",
+      "source": "github_release",
+      "repo": "localsend/localsend",
+      "assetRegex": "^LocalSend-.*-windows-x86-64\\.zip$",
+      "exeName": "localsend_app.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "sharex",
+      "name": "ShareX Portable",
+      "category": "Produktivität",
+      "description": "Leistungsstarkes Screenshot-, Bildschirmaufnahme- und Farbpipetten-Werkzeug.",
+      "icon": "📸",
+      "source": "github_release",
+      "repo": "ShareX/ShareX",
+      "assetRegex": "^ShareX-.*-portable-x64\\.zip$",
+      "exeName": "ShareX.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "keepassxc",
+      "name": "KeePassXC Portable",
+      "category": "Sicherheit",
+      "description": "Weltbekannter Open-Source-Passwortmanager für .kdbx-Datenbanken.",
+      "icon": "🔐",
+      "source": "github_release",
+      "repo": "keepassxreboot/keepassxc",
+      "assetRegex": "^KeePassXC-.*-x64\\.zip$",
+      "exeName": "KeePassXC.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "bleachbit",
+      "name": "BleachBit Portable",
+      "category": "System & Diagnose",
+      "description": "Bereinigt Browser-Caches, temporäre Dateien und Spuren gründlich.",
+      "icon": "🧹",
+      "source": "github_release",
+      "repo": "bleachbit/bleachbit",
+      "assetRegex": "^BleachBit-.*-portable\\.zip$",
+      "exeName": "bleachbit.exe",
+      "archive": "zip"
+    },
+    {
+      "id": "fastfetch",
+      "name": "Fastfetch",
+      "category": "System & Diagnose",
+      "description": "Ultraschnelles CLI-Tool für stilvolle Hardware- und System-Infos im Terminal.",
+      "icon": "⚡",
+      "source": "github_release",
+      "repo": "fastfetch-cli/fastfetch",
+      "assetRegex": "^fastfetch-windows-amd64\\.zip$",
+      "exeName": "fastfetch.exe",
+      "archive": "zip"
+    }
+  ]
+}

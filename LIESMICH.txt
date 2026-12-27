@@ -1,0 +1,63 @@
+============================================================
+  UsefulUSB v1.0.0 — Dein portables Windows-Toolkit
+============================================================
+
+Herzlichen Glückwunsch! Mit UsefulUSB hast du über 15 nützliche
+Alltags-, Wartungs-, Sicherheits- und Spaß-Tools direkt auf
+deinem USB-Stick — 100 % portabel, ohne Admin-Rechte und ohne
+Spuren auf fremden Windows-PCs.
+
+------------------------------------------------------------
+SCHNELLSTART (empfohlen)
+------------------------------------------------------------
+1. Stecke deinen USB-Stick in einen Windows-10- oder Windows-11-PC.
+2. Starte "UsefulUSB-Installer.exe".
+3. Wähle deinen USB-Stick aus, vergib optional einen Namen und
+   wähle auf Wunsch Portable Apps zum Vorab-Download.
+4. Klicke auf "Jetzt installieren" und danach auf
+   "UsefulUSB jetzt starten"!
+
+Alternativ kannst du "UsefulUSB.exe" auch direkt auf deinen
+USB-Stick kopieren und per Doppelklick starten.
+
+------------------------------------------------------------
+ENTHALTENE HIGHLIGHTS
+------------------------------------------------------------
+• System-Info Dashboard (CPU, RAM, Windows, Laufwerke, Akku, Export)
+• Passwort-Generator & Stärke-Prüfer (Zufall & deutsche Passphrasen)
+• Datei-Verschlüsselung (AES-256-GCM, Format .uusbenc)
+• Duplikate-Finder (3-Stufen SHA-256-Vergleich)
+• Offline QR-Code-Generator (Link/Text & WLAN, PNG/SVG)
+• Portabler Notizblock mit Checklisten
+• Hash-, Einheiten- & Text-Rechner (MD5/SHA, JSON, Base64, URL)
+• Speicherplatz-Analyse & sicherer Temp-Cleaner
+• Autostart-Manager (Benutzer-Autostarts ohne Admin-Rechte)
+• Prozess-, Port-, Netzwerk-, Ping-, DNS- & WLAN-Monitor
+• Portable-App-Manager (Notepad++, Everything, 7zr, Rufus,
+  Process Explorer, Autoruns, TCPView, PuTTY, LocalSend,
+  ShareX, KeePassXC, BleachBit, Fastfetch + eigene .exe!)
+• Verschlüsselter Passwort- & Datei-Tresor (AES-256-GCM)
+• Screen-Color-Picker, Pomodoro-Fokus-Timer & Offline Mini-Spiele
+  (Snake, 2048, Minesweeper)
+• Automatischer Updater über GitHub Releases:
+  https://github.com/Finnidk132/UsefulUSB
+
+------------------------------------------------------------
+AUTOMATISCHE UPDATES
+------------------------------------------------------------
+UsefulUSB prüft beim Start automatisch (mit kurzem Timeout, damit
+es offline nie hängt), ob eine neue Version auf GitHub verfügbar
+ist. Du kannst per 1 Klick aktualisieren — inklusive automatischer
+SHA-256-Sicherheitsprüfung! In den Einstellungen kannst du auch
+Vollautomatik oder ein Offline-Update per lokaler .exe wählen.
+
+------------------------------------------------------------
+HINWEIS ZU PORTABILITÄT & SPURENLOSIGKEIT
+------------------------------------------------------------
+Alle Einstellungen, Notizen, Highscores, Tresor-Daten und
+Portable Apps liegen ausschließlich in den Ordnern:
+  • UsefulUSB_Data\
+  • PortableApps\
+  • Vault\
+direkt auf deinem USB-Stick. Das App-Fenster nutzt ein temporäres
+Browser-Profil, das beim Schließen automatisch gelöscht wird.
