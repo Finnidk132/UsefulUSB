@@ -1,26 +1,29 @@
 # UsefulUSB
 
-**UsefulUSB** ist ein modernes, 100 % portables All-in-One-Toolkit für Windows-USB-Sticks — komplett ohne Installation, ohne Admin-Rechte (`asInvoker`) und ohne Spuren auf fremden PCs.
+**UsefulUSB** ist ein modernes, 100 % portables All-in-One-Toolkit für Windows-USB-Sticks — komplett ohne Installation, ohne Admin-Rechte und ohne Spuren auf fremden PCs.
 
-## Features
-- **USB Setup-Installer (`UsefulUSB-Installer.exe`)**: Grafischer 4-Schritt-Assistent mit automatischer USB-Stick-Erkennung, Stick-Icon/`autorun.inf`, Auto-Update-Setup und optionalem Vorab-Download von Portable Apps.
-- **Eingebaute Offline-Tools**: System-Info (+ Export), Passwort-Generator & Stärke-Prüfer, AES-256-GCM Datei-Verschlüsselung, 3-Pass SHA-256 Duplikate-Finder, reiner Go QR-Code-Generator (Text & WLAN, SVG/PNG), Notizblock, Hash-/Einheiten-/JSON-/Base64-Rechner.
-- **PC-Wartung & Netzwerk**: Speicherplatz-Analyse, sicherer Temp-Cleaner, Autostart-Manager (`HKCU`/Startup ohne Admin), Prozess- & Port-Monitor, Ping, DNS-Lookup, TCP-Port-Scanner, WLAN-Infos.
-- **Portable-App-Manager**: Kuratierter Katalog offizieller Windows-Tools (Notepad++, Everything, 7zr, Rufus, Process Explorer, Autoruns, TCPView, PuTTY, LocalSend, ShareX, KeePassXC, BleachBit, Fastfetch) + Einbindung eigener `.exe`-Dateien.
-- **Passwort- & Datei-Tresor**: Mit Master-Passwort geschützter AES-256-GCM Tresor (PBKDF2-SHA256, 200.000 Iterationen) mit Auto-Lock-Timer.
-- **Extras & Spaß**: Screen-Color-Picker, Pomodoro-Fokus-Timer sowie Offline Mini-Spiele (**Snake**, **2048**, **Minesweeper**) mit lokalem Highscore auf dem Stick.
-- **Auto-Updater**: Prüft automatisch GitHub Releases (`Finnidk132/UsefulUSB`), zeigt ein Update-Banner mit Release Notes, prüft die `SHA-256` Prüfsumme aus `checksums.txt`, tauscht `UsefulUSB.exe` atomar aus und startet automatisch neu.
+## Empfohlen: Smart-App-Control-kompatible Zero-EXE Edition (`v1.1.0`)
+Windows 11 **Smart App Control** blockiert unsignierte `.exe`-Dateien. Deshalb enthält UsefulUSB jetzt die vollwertige **Zero-EXE Edition** (`UsefulUSB.html` + Windows-Bordmittel-Skripte):
+- **Kein Smart-App-Control-Block** — keine unsignierte `.exe`, Smart App Control kann eingeschaltet bleiben!
+- **100 % offline auch auf `file://`** — enthält eine eigene reine JavaScript-Kryptografie-Engine (MD5, SHA-1, SHA-256, SHA-512, PBKDF2-HMAC-SHA256, AES-256-GCM **bit-kompatibel** mit Go `UUSBENC1`) und einen reinen JS-QR-Code-Generator (SVG/PNG).
+- **Mitgelieferte Windows-Bordmittel-Skripte**: `USB_Stick_Einrichten.bat`, `Start_App_Fenster.bat` (Edge App-Mode InPrivate), `PC_Diagnose.bat`, `Temp_Cleaner.bat`.
+- **Auto-Updater** über die GitHub Releases CORS API (`Finnidk132/UsefulUSB`).
+
+### Enthaltene Tools
+- Passwort-Generator & deutsche Passphrasen + Stärke-Prüfer
+- AES-256-GCM Datei-Verschlüsselung (`.uusbenc`) & Passwort-Tresor (`vault.uusb`)
+- Duplikate-Finder (SHA-256) & Speicherplatz-Analyse
+- Offline QR-Code-Generator (Text/URL & WLAN, PNG/SVG)
+- Notizblock mit Checklisten & Stick-Export/Import
+- Hash-, Einheiten-, JSON-, Base64- & URL-Rechner
+- Portable-App-Manager (13 offizielle Tools + `PortableApps_Laden.bat` Generator)
+- System-Info & `PC_Diagnose.bat`-Import, DNS-over-HTTPS Lookup
+- Color-Picker, Pomodoro-Timer & Mini-Spiele (Snake, 2048, Minesweeper)
+
+## Optional: Native Windows-`.exe`-Edition
+Für Windows-PCs ohne Smart App Control stehen `UsefulUSB.exe` und `UsefulUSB-Installer.exe` weiterhin in jedem GitHub Release bereit.
 
 ## Selbst bauen (Go 1.24+)
 ```bash
-bash scripts/build.sh 1.0.0
+bash scripts/build.sh 1.1.0
 ```
-Erzeugt im Ordner `dist/`:
-- `UsefulUSB.exe` (Windows x64 GUI)
-- `UsefulUSB-Installer.exe` (Windows x64 GUI mit eingebetteter App)
-- `UsefulUSB_v1.0.0_Windows.zip`
-- `checksums.txt`
-- `catalog.json`
-
-## Automatische Releases
-Jedes Git-Tag im Format `v*` (z. B. `git tag v1.1.0 && git push origin v1.1.0`) startet den GitHub Actions Workflow `.github/workflows/release.yml`, baut alle Windows-Dateien und veröffentlicht automatisch ein neues GitHub Release — das von allen bestehenden UsefulUSB-Sticks direkt erkannt wird.

@@ -44,6 +44,8 @@ jobs:
         run: |
           TAG="v${{ steps.ver.outputs.version }}"
           ASSETS=(
+            dist/UsefulUSB.html
+            "dist/UsefulUSB_v${{ steps.ver.outputs.version }}_SmartAppControl_Windows.zip"
             dist/UsefulUSB.exe
             dist/UsefulUSB-Installer.exe
             "dist/UsefulUSB_v${{ steps.ver.outputs.version }}_Windows.zip"

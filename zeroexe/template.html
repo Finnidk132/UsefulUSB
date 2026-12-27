@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UsefulUSB — Smart-App-Control-kompatibles USB-Toolkit</title>
+  <link rel="icon" type="image/png" href="__FAVICON_DATA_URI__" />
+  <style>
+__STYLES_CSS__
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="__FAVICON_DATA_URI__" alt="UsefulUSB" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-name">UsefulUSB</div>
+          <div class="brand-ver" id="sidebarVersion">v__VERSION__ · Zero-EXE</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebarNav">
+        <div class="nav-group">Start</div>
+        <button class="nav-item active" data-view="dashboard"><span class="ico">🏠</span>Übersicht</button>
+        <button class="nav-item" data-view="setup"><span class="ico">🔌</span>USB-Stick einrichten</button>
+
+        <div class="nav-group">Alltags-Tools (100 % offline)</div>
+        <button class="nav-item" data-view="sysinfo"><span class="ico">💻</span>System-Info &amp; Diagnose</button>
+        <button class="nav-item" data-view="password"><span class="ico">🔑</span>Passwort-Generator</button>
+        <button class="nav-item" data-view="filecrypt"><span class="ico">🛡️</span>Datei-Verschlüsselung</button>
+        <button class="nav-item" data-view="duplicates"><span class="ico">🗂️</span>Duplikate-Finder</button>
+        <button class="nav-item" data-view="disk"><span class="ico">💾</span>Speicherplatz-Analyse</button>
+        <button class="nav-item" data-view="qr"><span class="ico">📱</span>QR-Code-Generator</button>
+        <button class="nav-item" data-view="notes"><span class="ico">📝</span>Notizblock</button>
+        <button class="nav-item" data-view="hash"><span class="ico">🧮</span>Hash &amp; Rechner</button>
+
+        <div class="nav-group">PC-Wartung &amp; Netz</div>
+        <button class="nav-item" data-view="maint"><span class="ico">🧹</span>Wartung &amp; Temp-Cleaner</button>
+        <button class="nav-item" data-view="network"><span class="ico">🌐</span>DNS &amp; Netzwerk</button>
+
+        <div class="nav-group">Portable Apps</div>
+        <button class="nav-item" data-view="apps"><span class="ico">📦</span>App-Manager (signiert)</button>
+
+        <div class="nav-group">Tresor &amp; Extras</div>
+        <button class="nav-item" data-view="vault"><span class="ico">🔐</span>Passwort-Tresor</button>
+        <button class="nav-item" data-view="color"><span class="ico">🎨</span>Color-Picker</button>
+        <button class="nav-item" data-view="pomodoro"><span class="ico">⏱️</span>Fokus-Timer</button>
+        <button class="nav-item" data-view="games"><span class="ico">🎮</span>Mini-Spiele</button>
+
+        <div class="nav-group">System</div>
+        <button class="nav-item" data-view="settings"><span class="ico">⚙️</span>Einstellungen &amp; Updates</button>
+      </nav>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="search-trigger" id="cmdTrigger" type="button">
+          <span>🔍</span>
+          <span>Tool oder App suchen …</span>
+          <kbd>Strg+K</kbd>
+        </button>
+
+        <div class="topbar-right">
+          <button class="pill pill-update hidden" id="updatePill" type="button">⬆ Update verfügbar</button>
+          <span class="pill" title="Smart App Control kompatibel — keine unsignierte .exe!">🛡️ SAC-Sicher</span>
+          <button class="pill" id="vaultPill" type="button" title="Tresor-Status">🔒 Tresor</button>
+          <button class="icon-btn" id="themeToggle" type="button" title="Design wechseln (Hell/Dunkel)">🌙</button>
+        </div>
+      </header>
+
+      <div class="update-banner hidden" id="updateBanner">
+        <div class="update-banner-text">
+          <strong id="updateBannerTitle">Neue Version verfügbar!</strong>
+          <span id="updateBannerSub"></span>
+        </div>
+        <div class="update-banner-actions">
+          <a class="btn btn-sm btn-primary" id="bannerDownloadBtn" href="#" target="_blank" rel="noopener">⬇ Neue UsefulUSB.html laden</a>
+          <button class="btn btn-sm btn-ghost" id="bannerDetailsBtn" type="button">Details</button>
+          <button class="btn btn-sm btn-ghost" id="bannerDismissBtn" type="button">✕</button>
+        </div>
+      </div>
+
+      <main class="content" id="viewRoot"></main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="cmdBackdrop">
+    <div class="cmd-modal">
+      <input type="text" id="cmdInput" placeholder="Suche nach Tools, Portable Apps oder Aktionen …" autocomplete="off" />
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script>
+window.USEFULUSB_VERSION = "__VERSION__";
+window.USEFULUSB_REPO = "__REPO__";
+window.USEFULUSB_FAVICON = "__FAVICON_DATA_URI__";
+window.USEFULUSB_CATALOG = __CATALOG_JSON__;
+__CRYPTO_JS__
+__QR_JS__
+__GAMES_JS__
+__APP_JS__
+  </script>
+</body>
+</html>

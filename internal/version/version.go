@@ -7,7 +7,7 @@ import (
 
 // Version, Repo and BuildDate can be overridden via -ldflags at build time.
 var (
-	Version   = "1.0.0"
+	Version   = "1.1.0"
 	Repo      = "Finnidk132/UsefulUSB"
 	BuildDate = "dev"
 )
