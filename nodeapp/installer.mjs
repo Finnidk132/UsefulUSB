@@ -75,25 +75,25 @@ export async function runDesktopInstall(ist, req, sourceRoot) {
     if (fs.existsSync(srcReadme)) fs.copyFileSync(srcReadme, path.join(dest, 'LIESMICH.txt'));
 
     const srcIcon = path.join(sourceRoot, 'icon.ico');
-    if (req.writeIcon && fs.existsSync(srcIcon)) {
+    const hasIcon = req.writeIcon && fs.existsSync(srcIcon);
+    if (hasIcon) {
       fs.copyFileSync(srcIcon, path.join(dest, 'icon.ico'));
       if (!req.useSubfolder) {
         const label = String(req.stickName || 'UsefulUSB Stick').trim();
         fs.writeFileSync(path.join(dest, 'autorun.inf'), `[autorun]\r\nicon=icon.ico\r\nlabel=${label}\r\n`);
         log(58, 'USB-Stick-Icon & autorun.inf eingerichtet.');
       }
-      if (process.platform === 'win32') {
-        try {
-          const lnk = path.join(dest, 'UsefulUSB.lnk').replace(/'/g, "''");
-          const tgt = path.join(dest, 'Start_UsefulUSB.bat').replace(/'/g, "''");
-          const ico = path.join(dest, 'icon.ico').replace(/'/g, "''");
-          const wd = dest.replace(/'/g, "''");
-          const ps = `$s=(New-Object -COM WScript.Shell).CreateShortcut('${lnk}');$s.TargetPath='${tgt}';$s.WorkingDirectory='${wd}';$s.IconLocation='${ico}';$s.WindowStyle=7;$s.Save()`;
-          await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, timeout: 8000 });
-          log(60, 'Desktop-Verknüpfung UsefulUSB.lnk mit Icon erstellt.');
-        } catch {}
-      }
     }
+    if (process.platform === 'win32') {
+      try {
+        const lnk = path.join(dest, 'UsefulUSB.lnk').replace(/'/g, "''");
+        const icoLine = hasIcon ? `$s.IconLocation='icon.ico';` : '';
+        const ps = `$s=(New-Object -COM WScript.Shell).CreateShortcut('${lnk}');$s.TargetPath=Join-Path $env:SystemRoot 'System32\\cmd.exe';$s.Arguments='/c start "" /min runtime\\node.exe app\\server.mjs';$s.WorkingDirectory='';${icoLine}$s.WindowStyle=7;$s.Save()`;
+        await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true, timeout: 8000 });
+        log(60, 'Verknüpfung UsefulUSB.lnk (.bat-frei, für jeden Laufwerksbuchstaben) erstellt.');
+      } catch {}
+    }
+    log(61, 'Tipp: Starte UsefulUSB vom Stick einfach per Doppelklick auf UsefulUSB.lnk (oder Start_UsefulUSB.bat).');
 
     const selected = Array.isArray(req.selectedApps) ? req.selectedApps : [];
     if (selected.length) {

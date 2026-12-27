@@ -1,29 +1,42 @@
 ============================================================
-  UsefulUSB v1.2.0 — Echtes Desktop-Programm
-  (100 % Smart-App-Control-kompatibel!)
+  UsefulUSB v1.2.1 — Echtes Desktop-Programm
+  (100 % Smart-App-Control-kompatibel & .bat-frei startbar!)
 ============================================================
+
+SCHNELLSTART (OHNE .BAT-BLOCKADE — EMPFOHLEN!)
+------------------------------------------------------------
+Windows 11 setzt auf heruntergeladene .zip-Dateien einen
+"Mark-of-the-Web"-Stempel, wodurch Smart App Control manchmal
+sogar .bat-Dateien blockiert. So startest du UsefulUSB sofort:
+
+1. Entpacke "UsefulUSB_Desktop_v1.2.1_Windows.zip".
+   (Tipp: Rechtsklick auf die .zip -> Eigenschaften -> Haken
+    bei "Zulassen" setzen, BEVOR du entpackst — dann werden
+    alle Dateien ohne Sperrstempel entpackt!)
+2. Öffne den entpackten Ordner im Windows Explorer.
+3. Klicke oben in die Adressleiste, tippe  cmd  ein und
+   drücke Enter.
+4. Tippe diesen Befehl ein und drücke Enter:
+
+      runtime\node.exe app\installer.mjs
+
+5. Wähle im grafischen 4-Schritt-Assistenten deinen USB-Stick
+   aus, optional einen Namen & Portable Apps, und klicke auf
+   "Jetzt installieren" -> "UsefulUSB jetzt starten"!
+
+Auf deinem USB-Stick startest du UsefulUSB künftig einfach
+per Doppelklick auf "UsefulUSB.lnk" — diese Verknüpfung
+startet runtime\node.exe direkt (komplett ohne .bat-Datei
+und auf jedem Laufwerksbuchstaben D:, E:, F:, G:)!
 
 WARUM FUNKTIONIERT DIESE EDITION MIT SMART APP CONTROL?
 ------------------------------------------------------------
 Statt einer unsignierten eigenen .exe nutzt UsefulUSB Desktop
 die OFFIZIELL von der OpenJS Foundation digital signierte
-Node.js-Runtime (runtime\node.exe, v22.24.0 LTS). Es gibt
-keine einzige unsignierte .exe im gesamten Paket — du kannst
+Node.js-Runtime (runtime\node.exe, v22.24.0 LTS). Du kannst
 Windows 11 Smart App Control also eingeschaltet lassen!
 
-SCHNELLSTART (EMPFOHLEN!)
-------------------------------------------------------------
-1. Entpacke "UsefulUSB_Desktop_v1.2.0_Windows.zip".
-2. Starte "UsefulUSB_Installer.bat" (öffnet den grafischen
-   4-Schritt-Einrichtungsassistenten im App-Fenster!).
-3. Wähle deinen USB-Stick aus, gib ihm optional einen Namen
-   und wähle bei Bedarf Portable Apps zum Vorab-Download.
-4. Klicke auf "Jetzt installieren" -> "UsefulUSB jetzt starten"!
-
-Auf deinem USB-Stick startest du UsefulUSB künftig einfach
-per Doppelklick auf "UsefulUSB.lnk" oder "Start_UsefulUSB.bat".
-
-VOLLER FUNKTIONSUMFANG (ECHTES DESKTOP-PROGRAMM!)
+VOLLER FUNKTIONSUMFANG
 ------------------------------------------------------------
 • System-Info Dashboard (Windows-Version, CPU, RAM, Laufwerke,
   GPU, Akku, Netzwerk + TXT/JSON-Export)
@@ -44,8 +57,3 @@ VOLLER FUNKTIONSUMFANG (ECHTES DESKTOP-PROGRAMM!)
   https://github.com/Finnidk132/UsefulUSB
   (lädt nur das kleine UsefulUSB_AppBundle.zip mit SHA-256-Prüfung —
   die signierte runtime\node.exe bleibt unangetastet!)
-
-ALTERNATIVE FÜR UNTERWEGS: UsefulUSB.html (Zero-EXE)
-------------------------------------------------------------
-Falls du nur eine winzige Einzeldatei (171 KB) brauchst, liegt
-auch "UsefulUSB.html" im Drive-Ordner & GitHub Release bereit.
