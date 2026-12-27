@@ -147,7 +147,7 @@ export class Vault {
     this.key = deriveKey(masterPassword, this.salt);
     this.data = { logins: [], notes: [], files: [] };
     this.lastActivity = Date.now();
-    fs.mkdirSync(this.filesDir, { recursive: true });
+    if (!fs.existsSync(this.filesDir)) fs.mkdirSync(this.filesDir, { recursive: true });
     this._save();
   }
   unlock(masterPassword) {

@@ -30,14 +30,20 @@ export function resolvePaths(rootOverride) {
   };
 }
 
+export function ensureDir(dir) {
+  if (!dir) return;
+  if (fs.existsSync(dir)) return;
+  fs.mkdirSync(dir, { recursive: true });
+}
+
 export function ensureDirs(paths) {
   for (const d of [paths.dataDir, paths.appsDir, paths.vaultDir]) {
-    fs.mkdirSync(d, { recursive: true });
+    ensureDir(d);
   }
 }
 
 export function atomicWriteFile(filePath, data, mode = 0o600) {
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  ensureDir(path.dirname(filePath));
   const tmp = filePath + '.tmp';
   fs.writeFileSync(tmp, data, { mode });
   try {

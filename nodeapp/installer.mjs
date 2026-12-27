@@ -6,7 +6,7 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-import { APP_DIR, readVersion, ConfigStore, resolvePaths } from './lib/paths.mjs';
+import { APP_DIR, readVersion, ConfigStore, resolvePaths, ensureDir } from './lib/paths.mjs';
 import { listDrives, listRemovableDrives } from './lib/sysmaint.mjs';
 import { AppManager } from './lib/apps.mjs';
 import { randomToken, openAppWindow } from './lib/browser.mjs';
@@ -14,7 +14,7 @@ import { randomToken, openAppWindow } from './lib/browser.mjs';
 const execFileAsync = promisify(execFile);
 
 function copyDirSync(src, dst) {
-  fs.mkdirSync(dst, { recursive: true });
+  ensureDir(dst);
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
     const s = path.join(src, e.name);
     const d = path.join(dst, e.name);
@@ -28,14 +28,16 @@ function makeStartBat() {
 }
 
 export async function runDesktopInstall(ist, req, sourceRoot) {
-  const dest = req.useSubfolder ? path.join(path.resolve(req.targetPath), 'UsefulUSB') : path.resolve(req.targetPath);
+  let rawTarget = String(req.targetPath || '').trim();
+  if (/^[A-Za-z]:$/.test(rawTarget)) rawTarget += '\\';
+  const dest = req.useSubfolder ? path.join(path.resolve(rawTarget), 'UsefulUSB') : path.resolve(rawTarget);
   const log = (pct, msg) => {
     if (pct >= 0) ist.progress = pct;
     ist.logs.push(`[${new Date().toTimeString().slice(0, 8)}] ${msg}`);
   };
   try {
     log(5, `Zielordner: ${dest}`);
-    fs.mkdirSync(dest, { recursive: true });
+    ensureDir(dest);
 
     const paths = {
       rootDir: dest,
@@ -47,14 +49,14 @@ export async function runDesktopInstall(ist, req, sourceRoot) {
       appDir: path.join(dest, 'app'),
     };
     log(12, 'Erstelle portable Ordnerstruktur (UsefulUSB_Data, PortableApps, Vault) …');
-    for (const d of [paths.dataDir, paths.appsDir, paths.vaultDir]) fs.mkdirSync(d, { recursive: true });
+    for (const d of [paths.dataDir, paths.appsDir, paths.vaultDir]) ensureDir(d);
 
     log(22, 'Kopiere offiziell signierte Runtime (runtime/node.exe) …');
     const srcRuntime = path.join(sourceRoot, 'runtime');
     if (fs.existsSync(srcRuntime)) {
       copyDirSync(srcRuntime, path.join(dest, 'runtime'));
     } else {
-      fs.mkdirSync(path.join(dest, 'runtime'), { recursive: true });
+      ensureDir(path.join(dest, 'runtime'));
       fs.copyFileSync(process.execPath, path.join(dest, 'runtime', path.basename(process.execPath)));
     }
 
@@ -80,8 +82,12 @@ export async function runDesktopInstall(ist, req, sourceRoot) {
       fs.copyFileSync(srcIcon, path.join(dest, 'icon.ico'));
       if (!req.useSubfolder) {
         const label = String(req.stickName || 'UsefulUSB Stick').trim();
-        fs.writeFileSync(path.join(dest, 'autorun.inf'), `[autorun]\r\nicon=icon.ico\r\nlabel=${label}\r\n`);
-        log(58, 'USB-Stick-Icon & autorun.inf eingerichtet.');
+        try {
+          fs.writeFileSync(path.join(dest, 'autorun.inf'), `[autorun]\r\nicon=icon.ico\r\nlabel=${label}\r\n`);
+          log(58, 'USB-Stick-Icon & autorun.inf eingerichtet.');
+        } catch (err) {
+          log(58, `Hinweis: autorun.inf übersprungen (${err.message}).`);
+        }
       }
     }
     if (process.platform === 'win32') {

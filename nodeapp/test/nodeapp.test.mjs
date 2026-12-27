@@ -11,7 +11,7 @@ import { encryptBytes, decryptBytes, encryptFile, decryptFile, Vault, generatePa
 import { analyzeDisk, findDuplicates, deleteDuplicates, scanPorts } from '../lib/sysmaint.mjs';
 import { validateZipNoSlip } from '../lib/apps.mjs';
 import { compareSemver, Updater } from '../lib/updater.mjs';
-import { resolvePaths, ensureDirs, ConfigStore } from '../lib/paths.mjs';
+import { resolvePaths, ensureDirs, ensureDir, ConfigStore } from '../lib/paths.mjs';
 import { createUsefulServer } from '../server.mjs';
 import { runDesktopInstall } from '../installer.mjs';
 import net from 'node:net';
@@ -254,5 +254,30 @@ test('Updater semver, SHA-256 verification, and Installer E2E', async () => {
     mockSrv.close();
     fs.rmSync(dir, { recursive: true, force: true });
     fs.rmSync(fakeBundle, { recursive: true, force: true });
+  }
+});
+
+test('ensureDir skips mkdirSync when directory already exists (Windows drive-root EPERM fix)', () => {
+  const dir = tmpDir('uusb_root_');
+  const origMkdir = fs.mkdirSync;
+  let calledOnExisting = false;
+  fs.mkdirSync = (p, opts) => {
+    if (path.resolve(String(p)) === path.resolve(dir)) {
+      calledOnExisting = true;
+      const err = new Error(`EPERM: operation not permitted, mkdir '${p}'`);
+      err.code = 'EPERM';
+      throw err;
+    }
+    return origMkdir.call(fs, p, opts);
+  };
+  try {
+    ensureDir(dir);
+    assert.equal(calledOnExisting, false);
+    const sub = path.join(dir, 'UsefulUSB_Data');
+    ensureDir(sub);
+    assert.ok(fs.existsSync(sub));
+  } finally {
+    fs.mkdirSync = origMkdir;
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

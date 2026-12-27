@@ -40,7 +40,7 @@ export function validateZipNoSlip(zipPath) {
 
 export async function extractZipSafe(zipPath, destDir) {
   validateZipNoSlip(zipPath);
-  fs.mkdirSync(destDir, { recursive: true });
+  if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true });
   if (IS_WIN) {
     try {
       await execFileAsync('tar.exe', ['-xf', zipPath, '-C', destDir], { windowsHide: true, timeout: 120000 });
